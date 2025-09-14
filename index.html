@@ -11,14 +11,14 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#3B82F6',
-                        secondary: '#60A5FA',
-                        accent: '#1D4ED8',
-                        light: '#EFF6FF',
+                        primary: '#4F46E5',
+                        secondary: '#818CF8',
+                        accent: '#1E40AF',
+                        light: '#EEF2FF',
                         dark: '#1E293B',
-                        gridLight: '#DBEAFE',
-                        gridDark: '#BFDBFE',
-                        highlight: '#FBBF24', // 高亮颜色 - 黄色
+                        gridLight: '#E0E7FF',
+                        gridDark: '#C7D2FE',
+                        highlight: '#F59E0B',
                     },
                     fontFamily: {
                         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -76,13 +76,11 @@
             }
         }
     </style>
-    <!-- 打印样式 - 只打印数独谜题区域 -->
     <style media="print">
         @page {
             margin: 2cm;
         }
         
-        /* 隐藏所有非打印内容 */
         body > *:not(#print-area) {
             display: none !important;
         }
@@ -148,7 +146,7 @@
                 </div>
             </div>
 
-            <!-- 数独游戏板 - 确保正方形布局 -->
+            <!-- 数独游戏板 -->
             <div id="sudoku-container" class="sudoku-container" style="width: min(90vw, 550px);">
                 <div id="sudoku-board" class="grid grid-cols-9 gap-0 w-full aspect-square">
                     <!-- 数独格子将通过JS动态生成 -->
@@ -165,8 +163,8 @@
                 </div>
             </div>
 
-            <!-- 数字输入区 -->
-            <div class="grid grid-cols-9 gap-2 mt-6 w-full max-w-md">
+            <!-- 数字输入区 - 包含完整的1-9数字和删除按钮 -->
+            <div class="grid grid-cols-10 gap-2 mt-6 w-full max-w-md">
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">1</button>
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">2</button>
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">3</button>
@@ -175,6 +173,7 @@
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">6</button>
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">7</button>
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">8</button>
+                <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all">9</button>
                 <button class="number-btn bg-white rounded-lg shadow-md p-3 text-xl font-bold hover:bg-primary hover:text-white transition-all erase-btn">
                     <i class="fa fa-eraser"></i>
                 </button>
@@ -313,7 +312,6 @@
             </div>
             
             <div id="history-list" class="space-y-3">
-                <!-- 历史记录将通过JS动态生成 -->
                 <div class="text-center text-gray-500 py-8">
                     暂无游戏记录
                 </div>
@@ -372,10 +370,10 @@
         // 全局变量
         let currentUser = null;
         let sudokuData = [];
-        let initialSudokuData = []; // 存储游戏开始时的初始数独数据
+        let initialSudokuData = [];
         let solution = [];
         let selectedCell = null;
-        let highlightedNumber = null; // 当前高亮的数字
+        let highlightedNumber = null;
         let gameStarted = false;
         let gameTimer = null;
         let seconds = 0;
@@ -421,7 +419,6 @@
         const printSudoku = document.getElementById('print-sudoku');
         const printDifficulty = document.getElementById('print-difficulty');
         const printLoading = document.getElementById('print-loading');
-        // 登录注册表单输入框
         const loginInputs = [
             document.getElementById('username'),
             document.getElementById('password'),
@@ -448,7 +445,7 @@
                 // 事件监听
                 setupEventListeners();
                 
-                // 窗口大小变化时重绘数独，确保正方形
+                // 窗口大小变化时重绘数独
                 window.addEventListener('resize', function() {
                     if (sudokuData.length > 0) {
                         renderSudoku();
@@ -457,7 +454,6 @@
                 
                 // 监听打印事件完成
                 window.addEventListener('afterprint', function() {
-                    // 隐藏加载提示
                     printLoading.style.display = 'none';
                 });
 
@@ -516,7 +512,7 @@
             pauseBtn.addEventListener('click', togglePause);
             resumeBtn.addEventListener('click', togglePause);
 
-            // 新游戏 - 清除高亮
+            // 新游戏
             newGameBtn.addEventListener('click', function() {
                 clearHighlight();
                 generateNewGame();
@@ -534,17 +530,13 @@
             // 提示
             solveBtn.addEventListener('click', showHint);
 
-            // 打印按钮 - 只打印初始数独谜题
+            // 打印按钮
             printBtn.addEventListener('click', function() {
-                // 显示加载提示
                 printLoading.style.display = 'flex';
                 
-                // 延迟生成打印内容，避免UI阻塞
                 setTimeout(function() {
                     try {
-                        // 使用初始数独数据生成打印内容
                         generatePrintContent(initialSudokuData);
-                        // 延迟调用打印，确保内容已生成
                         setTimeout(function() {
                             window.print();
                         }, 100);
@@ -556,20 +548,17 @@
                 }, 100);
             });
 
-            // 数字按钮 - 点击数字按钮时高亮相同数字
+            // 数字按钮
             numberBtns.forEach(function(btn) {
                 btn.addEventListener('click', function() {
                     if (!isPaused) {
-                        // 明确判断是否是删除按钮
                         const isErase = btn.classList.contains('erase-btn') || 
                                        btn.querySelector('.fa-eraser') !== null;
                         const value = isErase ? '' : btn.textContent.trim();
                         
-                        // 如果点击的是数字按钮，高亮相同数字
                         if (!isErase && value) {
                             highlightNumber(value);
                         } else {
-                            // 如果是删除按钮，清除高亮
                             clearHighlight();
                         }
                         
@@ -580,7 +569,7 @@
                 });
             });
 
-            // 单独强化删除按钮的事件监听
+            // 删除按钮
             if (eraseBtn) {
                 eraseBtn.addEventListener('click', function() {
                     if (selectedCell && !isPaused) {
@@ -604,32 +593,29 @@
                 });
             });
 
-            // 键盘输入支持 - 修复退格键在输入框中无法使用的问题
+            // 键盘输入支持
             document.addEventListener('keydown', function(e) {
                 // 检查当前焦点是否在输入框中
                 const isInputFocused = loginInputs.some(input => 
                     input && document.activeElement === input
                 );
 
-                // 如果在输入框中，只处理与输入框相关的事件
                 if (isInputFocused) {
-                    // 对于输入框，不阻止任何默认行为，让浏览器处理
                     return;
                 }
 
-                // 如果游戏暂停，不处理键盘输入
                 if (isPaused) return;
 
-                // 数字键 1-9 - 高亮相同数字
+                // 数字键 1-9
                 if (e.key >= '1' && e.key <= '9') {
                     highlightNumber(e.key);
                     if (selectedCell) {
                         updateCellValue(selectedCell, e.key);
                     }
                 }
-                // 退格键或删除键 - 确保可以删除并清除高亮
+                // 退格键或删除键
                 else if (e.key === 'Backspace' || e.key === 'Delete') {
-                    e.preventDefault(); // 防止浏览器默认行为
+                    e.preventDefault();
                     clearHighlight();
                     if (selectedCell) {
                         updateCellValue(selectedCell, '');
@@ -644,13 +630,10 @@
 
         // 高亮所有相同数字
         function highlightNumber(number) {
-            // 清除之前的高亮
             clearHighlight();
             
-            // 保存当前高亮的数字
             highlightedNumber = number;
             
-            // 获取所有包含该数字的单元格并添加高亮样式
             const cells = sudokuBoard.querySelectorAll('.sudoku-cell');
             cells.forEach(function(cell) {
                 if (cell.textContent.trim() === number) {
@@ -675,7 +658,6 @@
             let row = parseInt(selectedCell.dataset.row);
             let col = parseInt(selectedCell.dataset.col);
             
-            // 根据方向调整行或列
             switch(direction) {
                 case 'ArrowUp':
                     row = Math.max(0, row - 1);
@@ -691,21 +673,15 @@
                     break;
             }
             
-            // 找到目标单元格
             const cells = sudokuBoard.querySelectorAll(`[data-row="${row}"][data-col="${col}"]`);
             if (cells.length > 0) {
-                // 移除之前选中单元格的样式
                 if (selectedCell) {
                     selectedCell.classList.remove('cell-selected');
                 }
                 
-                // 设置当前选中单元格
                 selectedCell = cells[0];
-                
-                // 添加选中样式
                 selectedCell.classList.add('cell-selected');
                 
-                // 如果导航到有数字的单元格，高亮相同数字
                 const cellValue = selectedCell.textContent.trim();
                 if (cellValue) {
                     highlightNumber(cellValue);
@@ -715,32 +691,24 @@
             }
         }
 
-        // 生成打印内容 - 只使用初始数独数据
+        // 生成打印内容
         function generatePrintContent(initialData) {
-            // 清空之前的打印内容
             printSudoku.innerHTML = '';
             
-            // 设置难度
             printDifficulty.textContent = '难度：' + getDifficultyText(difficulty);
             
-            // 使用文档片段提高性能
             const fragment = document.createDocumentFragment();
-            
-            // 计算打印用单元格大小
-            const containerSize = 500; // 固定打印尺寸
+            const containerSize = 500;
             const cellSize = containerSize / 9;
             
-            // 批量创建单元格 - 使用初始数据
             for (let row = 0; row < 9; row++) {
                 for (let col = 0; col < 9; col++) {
                     const cell = document.createElement('div');
                     
-                    // 计算单元格背景颜色（深浅交替）
                     const boxRow = Math.floor(row / 3);
                     const boxCol = Math.floor(col / 3);
                     const isLight = (boxRow + boxCol) % 2 === 0;
                     
-                    // 设置单元格样式，加强3x3宫格边界
                     let borderClasses = '';
                     if (row % 3 === 0 && row !== 0) borderClasses += ' border-t-2 border-gray-600';
                     if (col % 3 === 0 && col !== 0) borderClasses += ' border-l-2 border-gray-600';
@@ -751,10 +719,8 @@
                                     (isLight ? 'bg-gray-50' : 'bg-gray-100') +
                                     borderClasses;
                     
-                    // 确保打印时单元格是正方形
                     cell.style.height = cellSize + 'px';
                     
-                    // 设置单元格值 - 使用初始数据
                     if (initialData[row][col] !== '') {
                         cell.textContent = initialData[row][col];
                         cell.classList.add('font-bold');
@@ -764,14 +730,12 @@
                 }
             }
             
-            // 一次性添加所有单元格到DOM
             printSudoku.appendChild(fragment);
         }
 
         // 用户登录
         function loginUser(username, password) {
             try {
-                // 从本地存储获取用户数据
                 const users = JSON.parse(localStorage.getItem('sudokuUsers') || '{}');
                 
                 if (users[username] && users[username].password === password) {
@@ -786,18 +750,13 @@
                         history: users[username].history || []
                     };
                     
-                    // 保存当前用户
                     localStorage.setItem('currentUser', JSON.stringify(currentUser));
                     
-                    // 显示用户界面
                     showUserInterface();
                     loadUserStats();
                     generateNewGame();
                     
-                    // 关闭登录模态框
                     loginModal.style.display = 'none';
-                    
-                    // 重置表单
                     loginForm.reset();
                 } else {
                     alert('用户名或密码不正确');
@@ -816,7 +775,6 @@
                     return;
                 }
                 
-                // 从本地存储获取用户数据
                 const users = JSON.parse(localStorage.getItem('sudokuUsers') || '{}');
                 
                 if (users[username]) {
@@ -824,7 +782,6 @@
                     return;
                 }
                 
-                // 创建新用户
                 users[username] = {
                     password: password,
                     stats: {
@@ -836,10 +793,8 @@
                     history: []
                 };
                 
-                // 保存用户数据
                 localStorage.setItem('sudokuUsers', JSON.stringify(users));
                 
-                // 登录新用户
                 currentUser = {
                     username: username,
                     stats: users[username].stats,
@@ -848,15 +803,11 @@
                 
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
                 
-                // 显示用户界面
                 showUserInterface();
                 loadUserStats();
                 generateNewGame();
                 
-                // 关闭注册模态框
                 registerModal.style.display = 'none';
-                
-                // 重置表单
                 registerForm.reset();
             } catch (error) {
                 console.error('注册错误:', error);
@@ -867,21 +818,17 @@
         // 用户登出
         function logoutUser() {
             try {
-                // 保存用户数据
                 saveUserProgress();
                 
-                // 清除当前用户
                 currentUser = null;
                 localStorage.removeItem('currentUser');
                 
-                // 重置游戏
                 stopTimer();
                 gameStarted = false;
                 seconds = 0;
                 updateTimerDisplay();
                 clearHighlight();
                 
-                // 显示登录界面
                 userInfo.classList.add('hidden');
                 userInfo.classList.remove('flex');
                 historyBtn.classList.add('hidden');
@@ -911,7 +858,6 @@
             const avgTime = stats.completedGames > 0 ? Math.floor(stats.totalTime / stats.completedGames) : null;
             avgTimeDisplay.textContent = avgTime ? formatTime(avgTime) : '--:--:--';
             
-            // 加载历史记录
             renderHistory();
         }
 
@@ -951,7 +897,6 @@
                 return;
             }
             
-            // 按日期排序，最新的在前
             const sortedHistory = [...currentUser.history].sort(function(a, b) {
                 return new Date(b.date) - new Date(a.date);
             });
@@ -987,15 +932,13 @@
             }
         }
 
-        // 生成新游戏 - 保存初始状态
+        // 生成新游戏
         function generateNewGame() {
             try {
-                // 保存当前游戏进度（如果有）
                 if (gameStarted) {
                     saveCurrentGameProgress(false);
                 }
                 
-                // 重置游戏状态
                 stopTimer();
                 gameStarted = false;
                 seconds = 0;
@@ -1006,18 +949,14 @@
                 pauseOverlay.style.display = 'none';
                 sudokuContainer.classList.remove('sudoku-blur');
                 
-                // 生成数独
                 generateSudoku();
                 
-                // 保存初始数独数据，用于打印
                 initialSudokuData = JSON.parse(JSON.stringify(sudokuData));
                 
-                // 更新统计
                 currentUser.stats.totalGames++;
                 saveUserProgress();
                 loadUserStats();
                 
-                // 创建新的历史记录
                 currentUser.history.push({
                     date: new Date().toISOString(),
                     difficulty: difficulty,
@@ -1036,17 +975,14 @@
             if (!currentUser || currentUser.history.length === 0) return;
             
             try {
-                // 更新最后一个历史记录
                 const lastIndex = currentUser.history.length - 1;
                 currentUser.history[lastIndex].completed = completed;
                 currentUser.history[lastIndex].time = seconds;
                 
-                // 如果完成了游戏，更新统计
                 if (completed) {
                     currentUser.stats.completedGames++;
                     currentUser.stats.totalTime += seconds;
                     
-                    // 更新最佳时间
                     if (!currentUser.stats.bestTime || seconds < currentUser.stats.bestTime) {
                         currentUser.stats.bestTime = seconds;
                     }
@@ -1060,10 +996,8 @@
 
         // 生成数独
         function generateSudoku() {
-            // 首先创建一个完整的解
             solution = createSolution();
             
-            // 根据难度移除数字
             let emptyCells = 0;
             switch(difficulty) {
                 case 'easy': emptyCells = 30; break;
@@ -1071,10 +1005,8 @@
                 case 'hard': emptyCells = 50; break;
             }
             
-            // 复制解决方案作为初始数独
             sudokuData = JSON.parse(JSON.stringify(solution));
             
-            // 随机移除单元格
             let removed = 0;
             while (removed < emptyCells) {
                 const row = Math.floor(Math.random() * 9);
@@ -1086,7 +1018,6 @@
                 }
             }
             
-            // 渲染数独
             renderSudoku();
         }
 
@@ -1096,22 +1027,17 @@
                 return Array(9).fill('');
             });
             
-            // 使用回溯算法填充数独
             function fillGrid(row, col) {
-                // 如果到达最后一列，移动到下一行
                 if (col === 9) {
                     row++;
                     col = 0;
-                    // 如果到达最后一行，说明填充完成
                     if (row === 9) return true;
                 }
                 
-                // 如果当前单元格已填充，移动到下一个
                 if (grid[row][col] !== '') {
                     return fillGrid(row, col + 1);
                 }
                 
-                // 尝试填充1-9的数字
                 const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(function() {
                     return Math.random() - 0.5;
                 });
@@ -1127,27 +1053,22 @@
                     }
                 }
                 
-                // 如果没有有效数字，返回false，回溯
                 return false;
             }
             
-            // 检查移动是否有效
             function isValidMove(row, col, num) {
-                // 检查行
                 for (let i = 0; i < 9; i++) {
                     if (grid[row][i] === num.toString()) {
                         return false;
                     }
                 }
                 
-                // 检查列
                 for (let i = 0; i < 9; i++) {
                     if (grid[i][col] === num.toString()) {
                         return false;
                     }
                 }
                 
-                // 检查3x3宫格
                 const boxRow = Math.floor(row / 3) * 3;
                 const boxCol = Math.floor(col / 3) * 3;
                 
@@ -1162,33 +1083,28 @@
                 return true;
             }
             
-            // 从(0,0)开始填充
             fillGrid(0, 0);
             
             return grid;
         }
 
-        // 渲染数独 - 确保正方形单元格和清晰的9宫格
+        // 渲染数独
         function renderSudoku() {
             sudokuBoard.innerHTML = '';
             
-            // 计算单元格大小，确保正方形
             const containerSize = sudokuContainer.clientWidth;
             const cellSize = containerSize / 9;
             
-            // 使用文档片段提高性能
             const fragment = document.createDocumentFragment();
             
             for (let row = 0; row < 9; row++) {
                 for (let col = 0; col < 9; col++) {
                     const cell = document.createElement('div');
                     
-                    // 计算单元格背景颜色（深浅交替）
                     const boxRow = Math.floor(row / 3);
                     const boxCol = Math.floor(col / 3);
                     const isLight = (boxRow + boxCol) % 2 === 0;
                     
-                    // 设置单元格样式，加强3x3宫格边界
                     let borderClasses = '';
                     if (row % 3 === 0 && row !== 0) borderClasses += ' border-t-2 border-gray-600';
                     if (col % 3 === 0 && col !== 0) borderClasses += ' border-l-2 border-gray-600';
@@ -1199,14 +1115,11 @@
                                     (isLight ? 'bg-gridLight' : 'bg-gridDark') +
                                     borderClasses;
                     
-                    // 确保单元格是正方形
                     cell.style.height = cellSize + 'px';
                     
-                    // 设置单元格数据
                     cell.dataset.row = row;
                     cell.dataset.col = col;
                     
-                    // 设置单元格值
                     if (sudokuData[row][col] !== '') {
                         cell.textContent = sudokuData[row][col];
                         cell.classList.add('cell-initial');
@@ -1214,27 +1127,21 @@
                         cell.classList.add('cell-input');
                     }
                     
-                    // 添加点击事件 - 优化选中逻辑，点击有数字的单元格时高亮相同数字
                     cell.addEventListener('click', function() {
-                        // 清除之前的高亮
                         clearHighlight();
                         
-                        // 移除之前选中单元格的样式
                         if (selectedCell) {
                             selectedCell.classList.remove('cell-selected');
                         }
                         
-                        // 设置当前选中单元格
                         selectedCell = cell;
                         cell.classList.add('cell-selected');
                         
-                        // 如果点击的是有数字的单元格，高亮所有相同数字
                         const cellValue = cell.textContent.trim();
                         if (cellValue) {
                             highlightNumber(cellValue);
                         }
                         
-                        // 如果游戏未开始，开始计时
                         if (!gameStarted && !isPaused) {
                             startTimer();
                             gameStarted = true;
@@ -1245,41 +1152,33 @@
                 }
             }
             
-            // 一次性添加所有单元格到DOM
             sudokuBoard.appendChild(fragment);
         }
 
-        // 更新单元格值 - 优化更新逻辑，确保可以覆盖和删除
+        // 更新单元格值
         function updateCellValue(cell, value) {
             if (!cell) return;
             
             const row = parseInt(cell.dataset.row);
             const col = parseInt(cell.dataset.col);
             
-            // 只允许修改用户输入的数字，不允许修改初始数字
             if (initialSudokuData[row][col] !== '') {
                 return;
             }
             
-            // 强制更新数据，无论之前是否有值
             sudokuData[row][col] = value;
-            
-            // 强制更新UI
             cell.textContent = value;
             cell.classList.remove('cell-error');
             
-            // 检查是否正确
             if (value !== '' && value !== solution[row][col]) {
                 cell.classList.add('cell-error');
-                // 300ms后移除错误样式
                 setTimeout(function() {
-                    if (cell) { // 确保单元格仍然存在
+                    if (cell) {
                         cell.classList.remove('cell-error');
                     }
                 }, 300);
             }
             
-            // 检查游戏是否完成
             checkGameComplete();
         }
 
@@ -1293,7 +1192,6 @@
                 }
             }
             
-            // 游戏完成
             gameComplete();
             return true;
         }
@@ -1304,13 +1202,10 @@
             gameStarted = false;
             clearHighlight();
             
-            // 保存游戏记录
             saveCurrentGameProgress(true);
             
-            // 更新统计
             loadUserStats();
             
-            // 显示完成模态框
             completionTime.textContent = formatTime(seconds);
             completeModal.style.display = 'flex';
         }
@@ -1319,19 +1214,15 @@
         function showHint() {
             if (isPaused) return;
             
-            // 找到第一个空单元格
             for (let row = 0; row < 9; row++) {
                 for (let col = 0; col < 9; col++) {
                     if (sudokuData[row][col] === '') {
-                        // 更新单元格值
                         sudokuData[row][col] = solution[row][col];
                         
-                        // 更新UI
                         const cells = sudokuBoard.querySelectorAll('[data-row="' + row + '"][data-col="' + col + '"]');
                         if (cells.length > 0) {
                             cells[0].textContent = solution[row][col];
                             
-                            // 添加提示动画
                             cells[0].classList.add('bg-yellow-200');
                             setTimeout(function() {
                                 if (cells[0]) {
@@ -1339,11 +1230,9 @@
                                 }
                             }, 1000);
                             
-                            // 高亮新填入的数字
                             highlightNumber(solution[row][col]);
                         }
                         
-                        // 检查游戏是否完成
                         checkGameComplete();
                         return;
                     }
